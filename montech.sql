@@ -73,7 +73,6 @@ CREATE TABLE servidor (
     CHECK (intervaloColeta IS NULL OR intervaloColeta > 0)
 );
 
-
 CREATE TABLE usuario (
   idUsuario INT NOT NULL AUTO_INCREMENT,
   nome VARCHAR(100) NOT NULL,
@@ -107,7 +106,7 @@ CREATE TABLE servidorcomponente (
   CONSTRAINT fk_servidorcomponente_componente FOREIGN KEY (fkComponente)
     REFERENCES componente (idComponente),
   CONSTRAINT ck_servidorcomponente_limites CHECK (
-    limiteAtencao IS NOT NULL OR limiteCritico IS NOT NULL
+    limiteAtencao IS NULL OR limiteCritico IS NULL
     OR limiteAtencao <= limiteCritico
   )
 );
@@ -121,6 +120,9 @@ CREATE TABLE chamado (
   linkJira VARCHAR(500) NOT NULL,
   dt_inicio DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   dt_fim DATETIME,
+  dt_envio_bronze_aberto DATETIME NULL,
+  dt_envio_bronze_fechado DATETIME NULL,
+  dt_notificacao_sns DATETIME NULL,
   fkServidorComponente INT NOT NULL,
   PRIMARY KEY (idChamado, fkServidorComponente),
   CONSTRAINT fk_chamado_servidorcomponente FOREIGN KEY (fkServidorComponente)
@@ -129,7 +131,6 @@ CREATE TABLE chamado (
     dt_fim IS NULL OR dt_fim >= dt_inicio
   )
 );
-
 
 CREATE TABLE cargopermissao (
   idCargoPermissao INT NOT NULL AUTO_INCREMENT,
@@ -161,13 +162,30 @@ CREATE TABLE visualizacao (
   )
 );
 
+CREATE TABLE usuarionotificacao (
+  idUsuarioNotificacao INT NOT NULL AUTO_INCREMENT,
+  fkUsuario INT NOT NULL,
+  emailInscrito VARCHAR(200) NOT NULL,
+  fkAeroportoInscrito INT NOT NULL,
+  subscriptionArn VARCHAR(256) NULL,
+  statusInscricao ENUM('PENDENTE', 'CONFIRMADA', 'CANCELADA') NOT NULL DEFAULT 'PENDENTE',
+  dt_solicitacao DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  dt_confirmacao DATETIME NULL,
+  PRIMARY KEY (idUsuarioNotificacao),
+  UNIQUE KEY uq_usuarionotificacao_usuario (fkUsuario),
+  CONSTRAINT fk_usuarionotificacao_usuario FOREIGN KEY (fkUsuario)
+    REFERENCES usuario (idUsuario),
+  CONSTRAINT fk_usuarionotificacao_aeroporto FOREIGN KEY (fkAeroportoInscrito)
+    REFERENCES aeroporto (idAeroporto)
+);
+
 -- ------------------------------------------------------------
 -- EMPRESA (ids 1 e 2)
 -- ------------------------------------------------------------
 INSERT INTO empresa (razaoSocial, cnpj, email, cep, numero, statusAtividade) VALUES
 ('Aeroportos Paulistas S.A.',    '11222333000181', 'contato@aeroportospaulistas.com.br', '01310100', '1578', 1),  -- 1
 ('Campinas Aero Operações LTDA', '45723174000110', 'ti@campinasaero.com.br',             '13054750', '300',  1);  -- 2
- 
+
 -- ------------------------------------------------------------
 -- AEROPORTO (ids 1 a 3) -> fkEmpresa
 -- ------------------------------------------------------------
@@ -185,32 +203,34 @@ INSERT INTO cargo (nome, descricao, statusAtividade, empresa_idEmpresa) VALUES
 ('Operador de Monitoramento',  'Acompanha os painéis em tempo real e sinaliza incidentes',                1, 1),  -- 3
 ('Gerente de TI',              'Responsável pela área de TI do aeroporto, gestão de equipe e relatórios', 1, 2),  -- 4
 ('Técnico de Campo',           'Realiza manutenção e cadastro físico dos servidores',                     1, 2);  -- 5
- 
+
 -- ------------------------------------------------------------
--- PERMISSAO (ids 1 a 5)
+-- PERMISSAO (ids 1 a 7)
 -- ------------------------------------------------------------
 INSERT INTO permissao (nome, descricao) VALUES
-('VISUALIZAR_DASHBOARD', 'Permite visualizar os painéis de monitoramento'),             -- 1
-('GERENCIAR_SERVIDORES', 'Permite cadastrar, editar e desativar servidores'),           -- 2
-('GERENCIAR_USUARIOS',   'Permite cadastrar, editar e desativar usuários'),             -- 3
-('CONFIGURAR_LIMITES',   'Permite definir os limites de atenção e crítico dos componentes'),  -- 4
-('EXPORTAR_RELATORIOS',  'Permite gerar e exportar relatórios de desempenho'),          -- 5
-('VISUALIZAR_DASHBOARD_GESTOR', 'Permite visualizar o painel gerencial');               -- 6 
+('VISUALIZAR_DASHBOARD',         'Permite visualizar os painéis de monitoramento'),                         -- 1
+('GERENCIAR_SERVIDORES',         'Permite cadastrar, editar e desativar servidores'),                       -- 2
+('GERENCIAR_USUARIOS',           'Permite cadastrar, editar e desativar usuários'),                         -- 3
+('CONFIGURAR_LIMITES',           'Permite definir os limites de atenção e crítico dos componentes'),      -- 4
+('EXPORTAR_RELATORIOS',          'Permite gerar e exportar relatórios de desempenho'),                      -- 5
+('VISUALIZAR_DASHBOARD_GESTOR',  'Permite visualizar o painel gerencial'),                                  -- 6
+('RECEBER_NOTIFICACAO_EMAIL',    'Permite receber por e-mail a notificacao de abertura de chamados');      -- 7
+
 -- ------------------------------------------------------------
 -- CARGOPERMISSAO -> (fkCargo, fkPermissao)
 -- ------------------------------------------------------------
 INSERT INTO cargopermissao (fkCargo, fkPermissao) VALUES
 -- Administrador: tudo
 (1, 1), (1, 2), (1, 3), (1, 4), (1, 5), (1, 6),
--- Analista de Infraestrutura: dashboard, servidores, limites, relatórios
-(2, 1), (2, 2), (2, 4), (2, 5),
+-- Analista de Infraestrutura: dashboard, servidores, limites, relatórios e notificação por e-mail
+(2, 1), (2, 2), (2, 4), (2, 5), (2, 7),
 -- Operador de Monitoramento: só dashboard
-(3, 1),
--- Gerente de TI: dashboard, usuários, limites, relatórios
+(3, 1), (3, 7),
+-- Gerente de TI: dashboard, usuários, limites, relatórios, painel gestor e notificação por e-mail
 (4, 1), (4, 3), (4, 4), (4, 5), (4, 6),
 -- Técnico de Campo: dashboard e servidores
-(5, 1), (5, 2);
- 
+(5, 1), (5, 2), (5, 7);
+
 -- ------------------------------------------------------------
 -- USUARIO (ids 1 a 5) -> fkCargo, fkAeroporto
 -- Senha em texto puro porque o coletor compara senha = %s direto.
@@ -222,9 +242,9 @@ INSERT INTO usuario (nome, email, senha, cpf, telefone, statusAtividade, fkCargo
 ('Rafael Lima',       'rafael.lima@aeroportospaulistas.com.br',   'Operador@123', '39053344705', '11965432109', 1, 3, 2),
 ('Fernanda Oliveira', 'fernanda.oliveira@campinasaero.com.br',    'Gerente@123',  '16899535009', '19987654321', 1, 4, 3),
 ('João Pereira',      'joao.pereira@campinasaero.com.br',         'Tecnico@123',  '71428793860', '19976543210', 1, 5, 3);
- 
+
 -- ------------------------------------------------------------
--- COMPONENTE (ids 1 a 11)
+-- COMPONENTE (ids 1 a 13)
 -- "codigo" = expressão Python executada pelo eval() do coletor
 -- "nomeCodigo" = nome da coluna no CSV
 -- ------------------------------------------------------------
@@ -242,8 +262,9 @@ INSERT INTO componente (nomeComponente, unidadeMedida, nomeCodigo) VALUES
 ('Rede - Pacotes Recebidos', 'pacotes', 'Rede_Pacotes_Recebidos'),
 ('Temperatura da CPU', 'celsius', 'Temperatura_CPU'),
 ('Processos Ativos', 'processos', 'Qtd_Processos');
+
 -- ------------------------------------------------------------
--- SERVIDOR (ids 1 a 4) -> fkAeroporto
+-- SERVIDOR (ids 1 a 5) -> fkAeroporto
 -- token com exatamente 32 caracteres; intervaloColeta em segundos (NULL = padrão)
 -- ------------------------------------------------------------
 INSERT INTO servidor (token, nomeServidor, sistemaOperacional, intervaloColeta, statusAtividade, fkAeroporto) VALUES
@@ -251,47 +272,47 @@ INSERT INTO servidor (token, nomeServidor, sistemaOperacional, intervaloColeta, 
 ('5d2e8b7a1c4f4963b0a7e21f9c6d3a85', 'SPA-GRU-01', 'windows', 3, 1, 1),  -- 2 GRU
 ('9b7c3e5f2a1d48c6847f0e3b6a2d1c90', 'AIS-CGH-01', 'windows', 3, 1, 2),  -- 3 CGH
 ('c4e1a7b92d3f45068e9a1b7c5d3f2e64', 'SPA-VCP-01', 'linux', 3, 1, 3),  -- 4 VCP
-('a7f3c9e21b5d4680a2c7f1e9b6d3a485', 'SDV-GRU-02', 'linux', 3, 1, 1); -- 5 TUDO
- 
+('a7f3c9e21b5d4680a2c7f1e9b6d3a485', 'SDV-GRU-02', 'linux', 3, 1, 1);  -- 5 TUDO
+
 -- ------------------------------------------------------------
 -- SERVIDORCOMPONENTE -> (fkServidor, fkComponente, limiteAtencao, limiteCritico)
 -- Limite NULL = métrica sem limite (lista por core, contadores acumulados...)
 -- ------------------------------------------------------------
 INSERT INTO servidorcomponente (fkServidor, fkComponente, limiteAtencao, limiteCritico) VALUES
--- Servidor 1 (SDV-GRU-01): todos os 11 componentes
+-- Servidor 1 (SDV-GRU-01)
 (1, 1,  70.00,  90.00),   -- Uso de CPU (Geral)
 (1, 2,  75.00,  90.00),   -- Uso de RAM
-(1, 3,  80.00,   90.00),    -- Swap In
-(1, 4,  80.00,   90.00),    -- Swap Out
+(1, 3,  80.00,  90.00),   -- Swap In
+(1, 4,  80.00,  90.00),   -- Swap Out
 (1, 5,  80.00,  95.00),   -- Uso de Disco
-(1, 6,  80.00,   90.00),    -- Leitura de Disco
-(1, 7,  80.00,   90.00),    -- Escrita de Disco
-(1, 8,  80.00,   90.00),    -- Rede - Bytes Enviados
-(1, 9, 80.00,   90.00),    -- Rede - Bytes Recebidos
-(1, 10, 300.00, 500.00),  -- Processos Ativos
- 
+(1, 6,  80.00,  90.00),   -- Leitura de Disco
+(1, 7,  80.00,  90.00),   -- Escrita de Disco
+(1, 8,  80.00,  90.00),   -- Rede - Bytes Enviados
+(1, 9,  80.00,  90.00),   -- Rede - Bytes Recebidos
+(1, 13, 300.00, 500.00),  -- Processos Ativos (corrigido de componente 10 para 13)
+
 -- Servidor 2 (SPA-GRU-01): RAM, disco e rede recebida
 (2, 2,  80.00,  90.00),   -- Uso de RAM
 (2, 5,  80.00,  95.00),   -- Uso de Disco
-(2, 6,  80.00,   90.00),    -- Leitura de Disco
-(2, 7,  80.00,   90.00),    -- Escrita de Disco
-(2, 9, 80.00,   90.00),    -- Rede - Bytes Recebidos
- 
+(2, 6,  80.00,  90.00),   -- Leitura de Disco
+(2, 7,  80.00,  90.00),   -- Escrita de Disco
+(2, 9,  80.00,  90.00),   -- Rede - Bytes Recebidos
+
 -- Servidor 3 (AIS-CGH-01): RAM, disco e rede
 (3, 2,  80.00,  92.00),   -- Uso de RAM
 (3, 5,  80.00,  95.00),   -- Uso de Disco
-(3, 6,  80.00,   90.00),    -- Leitura de Disco
-(3, 7,  80.00,   90.00),    -- Escrita de Disco
-(3, 8,  80.00,   90.00),    -- Rede - Bytes Enviados
-(3, 9, 80.00,   90.00),    -- Rede - Bytes Recebidos
- 
+(3, 6,  80.00,  90.00),   -- Leitura de Disco
+(3, 7,  80.00,  90.00),   -- Escrita de Disco
+(3, 8,  80.00,  90.00),   -- Rede - Bytes Enviados
+(3, 9,  80.00,  90.00),   -- Rede - Bytes Recebidos
+
 -- Servidor 4 (SPA-VCP-01): RAM e disco
 (4, 2,  80.00,  92.00),   -- Uso de RAM
 (4, 5,  85.00,  95.00),   -- Uso de Disco
-(4, 6,  80.00,   90.00),    -- Leitura de Disco
-(4, 7,  80.00,   90.00),    -- Escrita de Disco
+(4, 6,  80.00,  90.00),   -- Leitura de Disco
+(4, 7,  80.00,  90.00),   -- Escrita de Disco
 
--- Servidor 5 (SDV-GRU-02): todos os 11 componentes
+-- Servidor 5 (SDV-GRU-02): todos os 13 componentes
 (5, 1,  70.00,  90.00),   -- Uso de CPU (Geral)
 (5, 2,  75.00,  90.00),   -- Uso de RAM
 (5, 3,  0.00,   0.00),    -- Swap In
@@ -305,7 +326,7 @@ INSERT INTO servidorcomponente (fkServidor, fkComponente, limiteAtencao, limiteC
 (5, 11, 0.00,   0.00),    -- Rede - Pacotes Recebidos
 (5, 12, 70.00,  85.00),   -- Temperatura da CPU
 (5, 13, 300.00, 500.00);  -- Processos Ativos
- 
+
 -- ------------------------------------------------------------
 -- VISUALIZACAO -> (fkUsuario, fkServidor, dataInicioAcesso, dataFimAcesso)
 -- dataFimAcesso NULL = acesso ainda ativo
