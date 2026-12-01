@@ -281,7 +281,7 @@ INSERT INTO servidor (token, nomeServidor, sistemaOperacional, intervaloColeta, 
 -- Limite NULL = métrica sem limite (lista por core, contadores acumulados...)
 -- ------------------------------------------------------------
 INSERT INTO servidorcomponente (fkServidor, fkComponente, limiteAtencao, limiteCritico) VALUES
--- Servidor 1 (SDV-GRU-01)
+-- Servidor 1 (SDV-GRU-01): todos os 13 componentes
 (1, 1,  70.00,  90.00),   -- Uso de CPU (Geral)
 (1, 2,  75.00,  90.00),   -- Uso de RAM
 (1, 3,  80.00,  90.00),   -- Swap In
@@ -291,28 +291,55 @@ INSERT INTO servidorcomponente (fkServidor, fkComponente, limiteAtencao, limiteC
 (1, 7,  80.00,  90.00),   -- Escrita de Disco
 (1, 8,  80.00,  90.00),   -- Rede - Bytes Enviados
 (1, 9,  80.00,  90.00),   -- Rede - Bytes Recebidos
-(1, 13, 300.00, 500.00),  -- Processos Ativos (corrigido de componente 10 para 13)
+(1, 10, 0.00,   0.00),    -- Rede - Pacotes Enviados
+(1, 11, 0.00,   0.00),    -- Rede - Pacotes Recebidos
+(1, 12, 70.00,  85.00),   -- Temperatura da CPU
+(1, 13, 300.00, 500.00),  -- Processos Ativos
 
--- Servidor 2 (SPA-GRU-01): RAM, disco e rede recebida
+-- Servidor 2 (SPA-GRU-01): todos os 13 componentes
+(2, 1,  70.00,  90.00),   -- Uso de CPU (Geral)
 (2, 2,  80.00,  90.00),   -- Uso de RAM
+(2, 3,  0.00,   0.00),    -- Swap In
+(2, 4,  0.00,   0.00),    -- Swap Out
 (2, 5,  80.00,  95.00),   -- Uso de Disco
 (2, 6,  80.00,  90.00),   -- Leitura de Disco
 (2, 7,  80.00,  90.00),   -- Escrita de Disco
+(2, 8,  0.00,   0.00),    -- Rede - Bytes Enviados
 (2, 9,  80.00,  90.00),   -- Rede - Bytes Recebidos
+(2, 10, 0.00,   0.00),    -- Rede - Pacotes Enviados
+(2, 11, 0.00,   0.00),    -- Rede - Pacotes Recebidos
+(2, 12, 70.00,  85.00),   -- Temperatura da CPU
+(2, 13, 300.00, 500.00),  -- Processos Ativos
 
--- Servidor 3 (AIS-CGH-01): RAM, disco e rede
+-- Servidor 3 (AIS-CGH-01): todos os 13 componentes
+(3, 1,  70.00,  90.00),   -- Uso de CPU (Geral)
 (3, 2,  80.00,  92.00),   -- Uso de RAM
+(3, 3,  0.00,   0.00),    -- Swap In
+(3, 4,  0.00,   0.00),    -- Swap Out
 (3, 5,  80.00,  95.00),   -- Uso de Disco
 (3, 6,  80.00,  90.00),   -- Leitura de Disco
 (3, 7,  80.00,  90.00),   -- Escrita de Disco
 (3, 8,  80.00,  90.00),   -- Rede - Bytes Enviados
 (3, 9,  80.00,  90.00),   -- Rede - Bytes Recebidos
+(3, 10, 0.00,   0.00),    -- Rede - Pacotes Enviados
+(3, 11, 0.00,   0.00),    -- Rede - Pacotes Recebidos
+(3, 12, 70.00,  85.00),   -- Temperatura da CPU
+(3, 13, 300.00, 500.00),  -- Processos Ativos
 
--- Servidor 4 (SPA-VCP-01): RAM e disco
+-- Servidor 4 (SPA-VCP-01): todos os 13 componentes
+(4, 1,  70.00,  90.00),   -- Uso de CPU (Geral)
 (4, 2,  80.00,  92.00),   -- Uso de RAM
+(4, 3,  0.00,   0.00),    -- Swap In
+(4, 4,  0.00,   0.00),    -- Swap Out
 (4, 5,  85.00,  95.00),   -- Uso de Disco
 (4, 6,  80.00,  90.00),   -- Leitura de Disco
 (4, 7,  80.00,  90.00),   -- Escrita de Disco
+(4, 8,  0.00,   0.00),    -- Rede - Bytes Enviados
+(4, 9,  0.00,   0.00),    -- Rede - Bytes Recebidos
+(4, 10, 0.00,   0.00),    -- Rede - Pacotes Enviados
+(4, 11, 0.00,   0.00),    -- Rede - Pacotes Recebidos
+(4, 12, 70.00,  85.00),   -- Temperatura da CPU
+(4, 13, 300.00, 500.00),  -- Processos Ativos
 
 -- Servidor 5 (SDV-GRU-02): todos os 13 componentes
 (5, 1,  70.00,  90.00),   -- Uso de CPU (Geral)
