@@ -285,8 +285,8 @@ INSERT INTO servidorcomponente (fkServidor, fkComponente, limiteAtencao, limiteC
 (1, 7,  80.00,  90.00),   -- Escrita de Disco
 (1, 8,  80.00,  90.00),   -- Rede - Bytes Enviados
 (1, 9,  80.00,  90.00),   -- Rede - Bytes Recebidos
-(1, 10, 0.00,   0.00),    -- Rede - Pacotes Enviados
-(1, 11, 0.00,   0.00),    -- Rede - Pacotes Recebidos
+(1, 10, NULL,   NULL),    -- Rede - Pacotes Enviados
+(1, 11, NULL,   NULL),    -- Rede - Pacotes Recebidos
 (1, 12, 70.00,  85.00),   -- Temperatura da CPU
 (1, 13, 300.00, 500.00),  -- Processos Ativos
 
@@ -300,25 +300,25 @@ INSERT INTO servidorcomponente (fkServidor, fkComponente, limiteAtencao, limiteC
 (2, 7,  80.00,  90.00),   -- Escrita de Disco
 (2, 8,  0.00,   0.00),    -- Rede - Bytes Enviados
 (2, 9,  80.00,  90.00),   -- Rede - Bytes Recebidos
-(2, 10, 0.00,   0.00),    -- Rede - Pacotes Enviados
-(2, 11, 0.00,   0.00),    -- Rede - Pacotes Recebidos
+(2, 10, NULL,   NULL),    -- Rede - Pacotes Enviados
+(2, 11, NULL,   NULL),    -- Rede - Pacotes Recebidos
 (2, 12, 70.00,  85.00),   -- Temperatura da CPU
 (2, 13, 300.00, 500.00),  -- Processos Ativos
 
--- Servidor 3 (AIS-GRU-01): todos os 13 componentes (limites seguem o padrão do servidor AIS já existente)
-(3, 1, 70.00, 90.00),         -- Uso de CPU (Geral)
-(3, 2, 80.00, 92.00),         -- Uso de RAM
-(3, 3, 0.00, 0.00),           -- Swap In
-(3, 4, 0.00, 0.00),           -- Swap Out
-(3, 5, 80.00, 95.00),         -- Uso de Disco
-(3, 6, 80.00, 90.00),         -- Leitura de Disco
-(3, 7, 80.00, 90.00),         -- Escrita de Disco
-(3, 8, 80.00, 90.00),         -- Rede - Bytes Enviados
-(3, 9, 80.00, 90.00),         -- Rede - Bytes Recebidos
-(3, 10, 0.00, 0.00),          -- Rede - Pacotes Enviados
-(3, 11, 0.00, 0.00),          -- Rede - Pacotes Recebidos
-(3, 12, 70.00, 85.00),        -- Temperatura da CPU
-(3, 13, 300.00, 500.00);      -- Processos Ativos
+-- Servidor 3 (AIS-GRU-01): todos os 13 componentes
+(3, 1,  70.00,  90.00),   -- Uso de CPU (Geral)
+(3, 2,  80.00,  92.00),   -- Uso de RAM
+(3, 3,  0.00,   0.00),    -- Swap In
+(3, 4,  0.00,   0.00),    -- Swap Out
+(3, 5,  80.00,  95.00),   -- Uso de Disco
+(3, 6,  80.00,  90.00),   -- Leitura de Disco
+(3, 7,  80.00,  90.00),   -- Escrita de Disco
+(3, 8,  80.00,  90.00),   -- Rede - Bytes Enviados
+(3, 9,  80.00,  90.00),   -- Rede - Bytes Recebidos
+(3, 10, NULL,   NULL),    -- Rede - Pacotes Enviados
+(3, 11, NULL,   NULL),    -- Rede - Pacotes Recebidos
+(3, 12, 70.00,  85.00),   -- Temperatura da CPU
+(3, 13, 300.00, 500.00);  -- Processos Ativos
 
 -- ------------------------------------------------------------
 -- VISUALIZACAO -> (fkUsuario, fkServidor, dataInicioAcesso, dataFimAcesso)
