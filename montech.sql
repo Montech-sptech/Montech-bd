@@ -288,7 +288,7 @@ INSERT INTO servidorcomponente (fkServidor, fkComponente, limiteAtencao, limiteC
 (1, 10, NULL,   NULL),    -- Rede - Pacotes Enviados
 (1, 11, NULL,   NULL),    -- Rede - Pacotes Recebidos
 (1, 12, 70.00,  85.00),   -- Temperatura da CPU
-(1, 13, 300.00, 500.00),  -- Processos Ativos
+(1, 13, 350.00, 500.00),  -- Processos Ativos
 
 -- Servidor 2 (SPA-GRU-01): todos os 13 componentes
 (2, 1,  70.00,  90.00),   -- Uso de CPU (Geral)
@@ -303,7 +303,7 @@ INSERT INTO servidorcomponente (fkServidor, fkComponente, limiteAtencao, limiteC
 (2, 10, NULL,   NULL),    -- Rede - Pacotes Enviados
 (2, 11, NULL,   NULL),    -- Rede - Pacotes Recebidos
 (2, 12, 70.00,  85.00),   -- Temperatura da CPU
-(2, 13, 300.00, 500.00),  -- Processos Ativos
+(2, 13, 350.00, 500.00),  -- Processos Ativos
 
 -- Servidor 3 (AIS-GRU-01): todos os 13 componentes
 (3, 1,  70.00,  90.00),   -- Uso de CPU (Geral)
@@ -318,7 +318,7 @@ INSERT INTO servidorcomponente (fkServidor, fkComponente, limiteAtencao, limiteC
 (3, 10, NULL,   NULL),    -- Rede - Pacotes Enviados
 (3, 11, NULL,   NULL),    -- Rede - Pacotes Recebidos
 (3, 12, 70.00,  85.00),   -- Temperatura da CPU
-(3, 13, 300.00, 500.00);  -- Processos Ativos
+(3, 13, 350.00, 500.00);  -- Processos Ativos
 
 -- ------------------------------------------------------------
 -- VISUALIZACAO -> (fkUsuario, fkServidor, dataInicioAcesso, dataFimAcesso)
