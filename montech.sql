@@ -224,22 +224,13 @@ INSERT INTO cargopermissao (fkCargo, fkPermissao) VALUES
 (3, 1);
 
 -- ------------------------------------------------------------
--- USUARIO (ids 1 a 11) -> fkCargo, fkAeroporto
+-- USUARIO (ids 1 a 2) -> fkCargo, fkAeroporto
 -- Senha em texto puro porque o coletor compara senha = %s direto.
 -- Cargo e aeroporto sempre da mesma empresa.
 -- ------------------------------------------------------------
 INSERT INTO usuario (nome, email, senha, cpf, telefone, statusAtividade, fkCargo, fkAeroporto) VALUES
 ('Carlos Silva',      'carlos.silva@aeroportospaulistas.com.br',  'Admin@123',    '11144477735', '11987654321', 1, 1, 1),
-('Mariana Souza',     'mariana.souza@aeroportospaulistas.com.br', 'Analista@123', '52998224725', '11976543210', 1, 2, 1),
-('Rafael Lima',       'rafael.lima@aeroportospaulistas.com.br',   'Operador@123', '39053344705', '11965432109', 1, 3, 1),
-('Beatriz Almeida', 'beatriz.almeida@aeroportospaulistas.com.br', 'Analista@123', '32165498791', '11954321098', 1, 2, 1),
-('Lucas Ferreira', 'lucas.ferreira@aeroportospaulistas.com.br', 'Analista@123', '25814736909', '11943210987', 1, 2, 1),
-('Camila Rocha', 'camila.rocha@aeroportospaulistas.com.br', 'Analista@123', '96385274128', '11932109876', 1, 2, 1),
-('Diego Martins', 'diego.martins@aeroportospaulistas.com.br', 'Analista@123', '74185296355', '11921098765', 1, 2, 1),
-('Juliana Costa', 'juliana.costa@aeroportospaulistas.com.br', 'Operador@123', '15935748606', '11910987654', 1, 3, 1),
-('Thiago Barbosa', 'thiago.barbosa@aeroportospaulistas.com.br', 'Operador@123', '35715985200', '11999876543', 1, 3, 1),
-('Patrícia Gomes', 'patricia.gomes@aeroportospaulistas.com.br', 'Operador@123', '85245615991', '11988765432', 1, 3, 1),
-('Bruno Carvalho', 'bruno.carvalho@aeroportospaulistas.com.br', 'Operador@123', '45678912364', '11977654321', 1, 3, 1);
+('Mariana Souza',     'mariana.souza@aeroportospaulistas.com.br', 'Analista@123', '52998224725', '11976543210', 1, 2, 1);
 
 -- ------------------------------------------------------------
 -- COMPONENTE (ids 1 a 13)
@@ -324,7 +315,6 @@ INSERT INTO servidorcomponente (fkServidor, fkComponente, limiteAtencao, limiteC
 -- VISUALIZACAO -> (fkUsuario, fkServidor, dataInicioAcesso, dataFimAcesso)
 -- dataFimAcesso NULL = acesso ainda ativo
 -- Cada usuário só visualiza servidores da própria empresa.
--- Rafael (id 3) não tem visualização: o único acesso dele era a um servidor removido (já encerrado).
 -- ------------------------------------------------------------
 INSERT INTO visualizacao (fkUsuario, fkServidor, dataInicioAcesso, dataFimAcesso) VALUES
 (1, 1, '2026-09-01 08:00:00', NULL),                    -- Carlos  -> SDV-GRU-01
@@ -332,29 +322,5 @@ INSERT INTO visualizacao (fkUsuario, fkServidor, dataInicioAcesso, dataFimAcesso
 (1, 3, '2026-09-01 08:00:00', NULL),                    -- Carlos  -> AIS-GRU-01
 (2, 1, '2026-09-02 09:30:00', NULL),                    -- Mariana -> SDV-GRU-01
 (2, 2, '2026-09-02 09:30:00', NULL),                    -- Mariana -> SPA-GRU-01
-(2, 3, '2026-12-02 09:00:00', NULL),                    -- Mariana -> AIS-GRU-01
-(4, 1, '2026-12-02 09:00:00', NULL),                    -- Beatriz -> SDV-GRU-01
-(4, 2, '2026-12-02 09:00:00', NULL),                    -- Beatriz -> SPA-GRU-01
-(4, 3, '2026-12-02 09:00:00', NULL),                    -- Beatriz -> AIS-GRU-01
-(5, 1, '2026-12-02 09:00:00', NULL),                    -- Lucas -> SDV-GRU-01
-(5, 2, '2026-12-02 09:00:00', NULL),                    -- Lucas -> SPA-GRU-01
-(5, 3, '2026-12-02 09:00:00', NULL),                    -- Lucas -> AIS-GRU-01
-(6, 1, '2026-12-02 09:00:00', NULL),                    -- Camila -> SDV-GRU-01
-(6, 2, '2026-12-02 09:00:00', NULL),                    -- Camila -> SPA-GRU-01
-(6, 3, '2026-12-02 09:00:00', NULL),                    -- Camila -> AIS-GRU-01
-(7, 1, '2026-12-02 09:00:00', NULL),                    -- Diego -> SDV-GRU-01
-(7, 2, '2026-12-02 09:00:00', NULL),                    -- Diego -> SPA-GRU-01
-(7, 3, '2026-12-02 09:00:00', NULL),                    -- Diego -> AIS-GRU-01
-(8, 1, '2026-12-02 09:00:00', NULL),                    -- Juliana -> SDV-GRU-01
-(8, 2, '2026-12-02 09:00:00', NULL),                    -- Juliana -> SPA-GRU-01
-(8, 3, '2026-12-02 09:00:00', NULL),                    -- Juliana -> AIS-GRU-01
-(9, 1, '2026-12-02 09:00:00', NULL),                    -- Thiago -> SDV-GRU-01
-(9, 2, '2026-12-02 09:00:00', NULL),                    -- Thiago -> SPA-GRU-01
-(9, 3, '2026-12-02 09:00:00', NULL),                    -- Thiago -> AIS-GRU-01
-(10, 1, '2026-12-02 09:00:00', NULL),                    -- Patrícia -> SDV-GRU-01
-(10, 2, '2026-12-02 09:00:00', NULL),                    -- Patrícia -> SPA-GRU-01
-(10, 3, '2026-12-02 09:00:00', NULL),                    -- Patrícia -> AIS-GRU-01
-(11, 1, '2026-12-02 09:00:00', NULL),                    -- Bruno -> SDV-GRU-01
-(11, 2, '2026-12-02 09:00:00', NULL),                    -- Bruno -> SPA-GRU-01
-(11, 3, '2026-12-02 09:00:00', NULL);                    -- Bruno -> AIS-GRU-01
+(2, 3, '2026-12-02 09:00:00', NULL);                    -- Mariana -> AIS-GRU-01
 
