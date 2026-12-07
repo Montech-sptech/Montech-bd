@@ -24,6 +24,7 @@ CREATE TABLE aeroporto (
   emailJira VARCHAR(255) NOT NULL,
   tokenJira VARCHAR(255) NOT NULL,
   fkEmpresa INT NOT NULL,
+  evoluiu_critico TINYINT(1) NOT NULL DEFAULT 0;
   PRIMARY KEY (idAeroporto),
   UNIQUE KEY uq_aeroporto_empresa_codigo (fkEmpresa, codigoAeroporto),
   CONSTRAINT fk_aeroporto_empresa FOREIGN KEY (fkEmpresa)
@@ -119,7 +120,7 @@ CREATE TABLE chamado (
   statusChamado ENUM('ABERTO', 'FECHADO') NOT NULL DEFAULT 'ABERTO',
   tipoChamado ENUM('ATENCAO', 'CRITICO') NOT NULL DEFAULT 'ATENCAO',
   linkJira VARCHAR(500) NOT NULL,
-  valorMedio DECIMAL(10,2),
+  valorMedido DECIMAL(10,2),
   dt_inicio DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   dt_fim DATETIME,
   dt_envio_bronze_aberto DATETIME NULL,
